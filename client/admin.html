@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barber Dashboard | FreshCut Barbershop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      margin-top: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #252525;
+      color: var(--primary);
+    }
+    .badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    .badge.confirmed { background: rgba(46, 204, 113, 0.2); color: #2ecc71; }
+    .badge.cancelled { background: rgba(231, 76, 60, 0.2); color: #e74c3c; }
+    .action-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <h1>✂️ FreshCut Admin</h1>
+      <nav>
+        <a href="index.html">Services</a>
+        <a href="book.html">Book Now</a>
+        <a href="status.html">Check Booking</a>
+        <a href="admin.html" class="active">Staff Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; flex-wrap: wrap; gap: 10px;">
+      <h2 class="section-title" style="margin: 0;">Daily Barber Schedule</h2>
+      <input type="date" id="admin-date" style="padding: 8px; border-radius: 6px; background: var(--surface); color: var(--text); border: 1px solid var(--border);">
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Time</th>
+            <th>Barber</th>
+            <th>Service</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-table">
+          <tr>
+            <td><strong>BK-4821</strong></td>
+            <td>11:00</td>
+            <td>Barber Kevin</td>
+            <td>Executive Haircut</td>
+            <td>Collins (0712345678)</td>
+            <td><span class="badge confirmed">Confirmed</span></td>
+            <td>
+              <button class="action-btn" style="background: #2ecc71; color: #121212;">Complete</button>
+              <button class="action-btn" style="background: #e74c3c; color: #fff;">Cancel</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('admin-date').value = new Date().toISOString().split('T');
+
+    // Live reload
+    let initialStart = null;
+    setInterval(async () => {
+      try {
+        const res = await fetch('/api/dev-ping');
+        const data = await res.json();
+        if (initialStart && initialStart !== data.startedAt) location.reload();
+        initialStart = data.startedAt;
+      } catch (e) {}
+    }, 1000);
+  </script>
+</body>
+</html>

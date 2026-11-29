@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check Booking | FreshCut Barbershop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <h1>✂️ FreshCut Barbershop</h1>
+      <nav>
+        <a href="index.html">Services</a>
+        <a href="book.html">Book Now</a>
+        <a href="status.html" class="active">Check Booking</a>
+        <a href="admin.html">Staff Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="booking-box">
+      <h2 style="margin-bottom: 10px;">Track Your Appointment</h2>
+      <p style="color: var(--muted); margin-bottom: 20px;">Enter your booking reference code (e.g., BK-4821) to view or cancel your slot.</p>
+
+      <form id="lookup-form">
+        <div class="form-group">
+          <label for="booking-code">Booking Code</label>
+          <input type="text" id="booking-code" placeholder="BK-XXXX" required style="text-transform: uppercase;">
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Find Booking</button>
+      </form>
+
+      <div id="lookup-result" class="card" style="display: none; margin-top: 25px;">
+        <h4 id="res-service">Executive Haircut & Fade</h4>
+        <p class="meta" id="res-datetime">📅 Today at 14:00 • 💈 Barber Kevin</p>
+        <p id="res-customer">Customer: Collins Omondi (0712345678)</p>
+        <p style="margin-top: 8px;">Status: <strong id="res-status" style="color: #2ecc71;">CONFIRMED</strong></p>
+        <button id="cancel-btn" class="btn-secondary" style="border-color: #e74c3c; color: #e74c3c;">Cancel Appointment</button>
+      </div>
+    </div>
+  </main>
+
+   <script>
+    const lookupForm = document.getElementById('lookup-form');
+    const lookupResult = document.getElementById('lookup-result');
+    const cancelBtn = document.getElementById('cancel-btn');
+    let currentCode = '';
+
+    lookupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('booking-code').value.trim().toUpperCase();
+
+      try {
+        const res = await fetch(`/api/bookings/${code}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.error || 'Booking not found');
+          lookupResult.style.display = 'none';
+          return;
+        }
+
+        currentCode = data.code;
+        document.getElementById('res-service').textContent = `${data.service_name} (KES ${data.price_kes})`;
+        document.getElementById('res-datetime').textContent = `📅 ${data.booking_date} at ${data.start_time} • 💈 ${data.staff_name}`;
+        document.getElementById('res-customer').textContent = `Customer: ${data.customer_name} (${data.phone})`;
+
+        const statusEl = document.getElementById('res-status');
+        statusEl.textContent = data.status.toUpperCase();
+        statusEl.style.color = data.status === 'cancelled' ? '#e74c3c' : '#2ecc71';
+        cancelBtn.style.display = data.status === 'cancelled' ? 'none' : 'inline-block';
+
+        lookupResult.style.display = 'block';
+      } catch (err) {
+        alert('Error connecting to server.');
+      }
+    });
+
+    cancelBtn.addEventListener('click', async () => {
+      if (!confirm('Are you sure you want to cancel this appointment?')) return;
+      await fetch(`/api/bookings/${currentCode}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'cancelled' })
+      });
+      lookupForm.dispatchEvent(new Event('submit'));
+    });
+
+    // Live reload
+    let initialStart = null;
+    setInterval(async () => {
+      try {
+        const res = await fetch('/api/dev-ping');
+        const data = await res.json();
+        if (initialStart && initialStart !== data.startedAt) location.reload();
+        initialStart = data.startedAt;
+      } catch (e) {}
+    }, 1000);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshCut Barbershop | Book Your Slot</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <h1>✂️ FreshCut Barbershop</h1>
+      <nav>
+        <a href="index.html" class="active">Services</a>
+        <a href="book.html">Book Now</a>
+        <a href="status.html">Check Booking</a>
+        <a href="admin.html">Staff Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h2>Sharp Cuts. Zero Waiting.</h2>
+      <p>Skip the queue. Pick your preferred barber, choose your time slot, and get an instant booking code.</p>
+      <a href="book.html" class="btn-primary">Book an Appointment</a>
+    </div>
+  </section>
+
+  <main class="container">
+    <h3 class="section-title">Our Grooming Menu</h3>
+    <div class="services-grid" id="services-list">
+      <div class="card">
+        <h4>Executive Haircut & Fade</h4>
+        <p class="meta">⏱️ 45 mins • 💰 KES 500</p>
+        <p>Precision skin fade, taper, or scissor cut finished with a hot towel.</p>
+        <a href="book.html?service=1" class="btn-secondary">Select Service</a>
+      </div>
+
+      <div class="card">
+        <h4>Beard Trim & Razor Lineup</h4>
+        <p class="meta">⏱️ 30 mins • 💰 KES 300</p>
+        <p>Detailed beard sculpting, straight-razor edging, and conditioning oil.</p>
+        <a href="book.html?service=2" class="btn-secondary">Select Service</a>
+      </div>
+
+      <div class="card">
+        <h4>Full VIP Grooming Package</h4>
+        <p class="meta">⏱️ 60 mins • 💰 KES 800</p>
+        <p>Executive haircut, beard trim, facial scrub, and relaxing scalp massage.</p>
+        <a href="book.html?service=3" class="btn-secondary">Select Service</a>
+      </div>
+
+      <div class="card">
+        <h4>Kids Cut (Under 12)</h4>
+        <p class="meta">⏱️ 30 mins • 💰 KES 300</p>
+        <p>Clean, comfortable styling for young gentlemen.</p>
+        <a href="book.html?service=4" class="btn-secondary">Select Service</a>
+      </div>
+    </div>
+  </main>
+    <script>
+    let initialStart = null;
+    setInterval(async () => {
+      try {
+        const res = await fetch('/api/dev-ping');
+        const data = await res.json();
+        if (initialStart && initialStart !== data.startedAt) {
+          location.reload();
+        }
+        initialStart = data.startedAt;
+      } catch (e) {}
+    }, 1000);
+  </script>
+</body>
+
+</body>
+</html>
