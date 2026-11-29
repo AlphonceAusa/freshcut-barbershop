@@ -1,5 +1,4 @@
-const sqlite3 = require('sqlite3');
-const { open } = require('sqlite');
+const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 
 let db;
@@ -7,13 +6,17 @@ let db;
 async function initDB() {
   if (db) return db;
 
-  db = await open({
-    filename: path.join(__dirname, 'barbershop.sqlite'),
-    driver: sqlite3.Database
-  });
+  const rawDb = new DatabaseSync(path.join(__dirname, 'barbershop.sqlite'));
 
-  // Create tables
-  await db.exec(`
+  // Wrap synchronous calls to match async db.get / db.all / db.run / db.exec
+  db = {
+    exec: (sql) => rawDb.exec(sql),
+    get: (sql, params = []) => rawDb.prepare(sql).get(...params),
+    all: (sql, params = []) => rawDb.prepare(sql).all(...params),
+    run: (sql, params = []) => rawDb.prepare(sql).run(...params)
+  };
+
+  db.exec(`
     CREATE TABLE IF NOT EXISTS services (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -43,10 +46,9 @@ async function initDB() {
     );
   `);
 
-  // Seed default services if empty
-  const serviceCount = await db.get('SELECT COUNT(*) as count FROM services');
+  const serviceCount = db.get('SELECT COUNT(*) as count FROM services');
   if (serviceCount.count === 0) {
-    await db.exec(`
+    db.exec(`
       INSERT INTO services (name, duration_mins, price_kes) VALUES
         ('Executive Haircut & Fade', 45, 500),
         ('Beard Trim & Razor Lineup', 30, 300),
@@ -55,10 +57,9 @@ async function initDB() {
     `);
   }
 
-  // Seed default barbers if empty
-  const staffCount = await db.get('SELECT COUNT(*) as count FROM staff');
+  const staffCount = db.get('SELECT COUNT(*) as count FROM staff');
   if (staffCount.count === 0) {
-    await db.exec(`
+    db.exec(`
       INSERT INTO staff (name, specialty) VALUES
         ('Barber Kevin', 'Master Fade Specialist'),
         ('Barber Brian', 'Beard & Classic Cuts'),
@@ -66,7 +67,7 @@ async function initDB() {
     `);
   }
 
-  console.log('✅ SQLite database ready & barbershop data seeded');
+  console.log('✅ Built-in SQLite database ready & barbershop data seeded');
   return db;
 }
 
