@@ -1,4 +1,4 @@
-const API_BASE = 'https://onrender.com';
+const API_BASE = https://freshcut-barbershop-1.onrender.com
 const slotsContainer = document.getElementById('slots-container');
 const selectedTimeInput = document.getElementById('selected-time');
 const dateInput = document.getElementById('date');
