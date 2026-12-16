@@ -1,3 +1,4 @@
+const API_BASE = 'https://onrender.com';
 const slotsContainer = document.getElementById('slots-container');
 const selectedTimeInput = document.getElementById('selected-time');
 const dateInput = document.getElementById('date');
@@ -30,7 +31,8 @@ async function loadAvailableSlots() {
   selectedTimeInput.value = '';
 
   try {
-    const res = await fetch(`/api/slots?staffId=${staffId}&date=${date}`);
+    const res = await fetch(`${API_BASE}/api/slots?staffId=${staffId}&date=${date}`);
+
     const bookedSlots = await res.json();
     renderSlots(bookedSlots);
   } catch (err) {
@@ -85,7 +87,8 @@ bookingForm.addEventListener('submit', async (e) => {
   };
 
   try {
-    const res = await fetch('/api/bookings', {
+    const res = await fetch(`${API_BASE}/api/bookings`, {
+ {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
