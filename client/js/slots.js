@@ -33,6 +33,7 @@ async function loadAvailableSlots() {
   try {
     const res = await fetch(`${API_BASE}/api/slots?staffId=${staffId}&date=${date}`);
 
+
     const bookedSlots = await res.json();
     renderSlots(bookedSlots);
   } catch (err) {
@@ -88,6 +89,7 @@ bookingForm.addEventListener('submit', async (e) => {
 
   try {
    const res = await fetch(`${API_BASE}/api/bookings`, {
+
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(payload)
