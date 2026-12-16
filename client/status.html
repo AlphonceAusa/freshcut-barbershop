@@ -55,7 +55,8 @@
       const code = document.getElementById('booking-code').value.trim().toUpperCase();
 
       try {
-      const res = await fetch(${API_BASE}/api/bookings/${code}`);
+     const res = await fetch(`${API_BASE}/api/bookings/${code}`);
+
 
 
         const data = await res.json();
