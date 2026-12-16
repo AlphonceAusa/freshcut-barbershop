@@ -84,7 +84,8 @@
     });
      cancelBtn.addEventListener('click', async () => {
   if (!confirm('Are you sure you want to cancel this appointment?')) return;
-  await fetch(${API_BASE}/api/bookings/${currentCode}/status`, {
+  await fetch(`${API_BASE}/api/bookings/${currentCode}/status`, {
+
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status: 'cancelled' })
