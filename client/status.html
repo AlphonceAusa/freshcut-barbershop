@@ -43,6 +43,8 @@
   </main>
 
    <script>
+     const API_BASE = 'https://freshcut-barbershop-1.onrender.com';
+
     const lookupForm = document.getElementById('lookup-form');
     const lookupResult = document.getElementById('lookup-result');
     const cancelBtn = document.getElementById('cancel-btn');
@@ -53,7 +55,8 @@
       const code = document.getElementById('booking-code').value.trim().toUpperCase();
 
       try {
-        const res = await fetch(`/api/bookings/${code}`);
+       const res = await fetch(`${API_BASE}/api/bookings/${code}`);
+
         const data = await res.json();
 
         if (!res.ok) {
@@ -80,7 +83,8 @@
 
     cancelBtn.addEventListener('click', async () => {
       if (!confirm('Are you sure you want to cancel this appointment?')) return;
-      await fetch(`/api/bookings/${currentCode}/status`, {
+      await fetch(`${API_BASE}/api/bookings/${currentCode}/status`, {
+ {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'cancelled' })
