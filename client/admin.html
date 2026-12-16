@@ -28,8 +28,10 @@
       border-radius: 4px;
       font-size: 0.8rem;
       font-weight: bold;
+      text-transform: uppercase;
     }
     .badge.confirmed { background: rgba(46, 204, 113, 0.2); color: #2ecc71; }
+    .badge.completed { background: rgba(52, 152, 219, 0.2); color: #3498db; }
     .badge.cancelled { background: rgba(231, 76, 60, 0.2); color: #e74c3c; }
     .action-btn {
       padding: 5px 10px;
@@ -38,6 +40,27 @@
       cursor: pointer;
       font-weight: 600;
       margin-right: 5px;
+    }
+    .login-card {
+      max-width: 380px;
+      margin: 60px auto;
+      background: var(--surface);
+      padding: 28px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .login-card input {
+      width: 100%;
+      padding: 10px;
+      margin: 14px 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #181818;
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 4px;
     }
   </style>
 </head>
@@ -55,55 +78,129 @@
   </header>
 
   <main class="container">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; flex-wrap: wrap; gap: 10px;">
-      <h2 class="section-title" style="margin: 0;">Daily Barber Schedule</h2>
-      <input type="date" id="admin-date" style="padding: 8px; border-radius: 6px; background: var(--surface); color: var(--text); border: 1px solid var(--border);">
+    <div id="login-box" class="login-card">
+      <h2 style="margin-top: 0;">Staff Portal Login</h2>
+      <p style="color: var(--muted); font-size: 0.9rem;">Enter staff PIN to view &amp; manage daily bookings.<br><strong>Demo PIN: 1234</strong></p>
+      <form id="login-form">
+        <input type="password" id="staff-pin" placeholder="••••" maxlength="6" required>
+        <button type="submit" class="btn" style="width: 100%;">Unlock Schedule</button>
+      </form>
+      <p id="login-error" style="color: #e74c3c; margin-top: 10px; font-size: 0.9rem;"></p>
     </div>
 
-    <div style="overflow-x: auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>Code</th>
-            <th>Time</th>
-            <th>Barber</th>
-            <th>Service</th>
-            <th>Customer</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="bookings-table">
-          <tr>
-            <td><strong>BK-4821</strong></td>
-            <td>11:00</td>
-            <td>Barber Kevin</td>
-            <td>Executive Haircut</td>
-            <td>Collins (0712345678)</td>
-            <td><span class="badge confirmed">Confirmed</span></td>
-            <td>
-              <button class="action-btn" style="background: #2ecc71; color: #121212;">Complete</button>
-              <button class="action-btn" style="background: #e74c3c; color: #fff;">Cancel</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div id="dashboard-box" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; flex-wrap: wrap; gap: 10px;">
+        <h2 class="section-title" style="margin: 0;">Daily Barber Schedule</h2>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <input type="date" id="admin-date" style="padding: 8px; border-radius: 6px; background: var(--surface); color: var(--text); border: 1px solid var(--border);">
+          <button id="logout-btn" class="action-btn" style="background: #333; color: #fff; padding: 8px 12px;">Lock</button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Time</th>
+              <th>Barber</th>
+              <th>Service</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-table">
+            <tr><td colspan="7" style="text-align: center; color: var(--muted);">Loading schedule...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </main>
 
   <script>
-    document.getElementById('admin-date').value = new Date().toISOString().split('T');
+    const API_BASE = 'https://onrender.com';
+    const DEMO_PIN = '1234';
 
-    // Live reload
-    let initialStart = null;
-    setInterval(async () => {
+    const loginBox = document.getElementById('login-box');
+    const dashboardBox = document.getElementById('dashboard-box');
+    const dateInput = document.getElementById('admin-date');
+    const tbody = document.getElementById('bookings-table');
+
+    dateInput.value = new Date().toISOString().split('T')[0];
+
+    function showDashboard() {
+      loginBox.style.display = 'none';
+      dashboardBox.style.display = 'block';
+      loadBookings();
+    }
+
+    if (sessionStorage.getItem('fc_staff_auth') === '1') {
+      showDashboard();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('staff-pin').value.trim();
+      if (pin === DEMO_PIN) {
+        sessionStorage.setItem('fc_staff_auth', '1');
+        document.getElementById('login-error').textContent = '';
+        showDashboard();
+      } else {
+        document.getElementById('login-error').textContent = 'Invalid PIN. Use demo PIN 1234.';
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('fc_staff_auth');
+      dashboardBox.style.display = 'none';
+      loginBox.style.display = 'block';
+      document.getElementById('staff-pin').value = '';
+    });
+
+    async function loadBookings() {
+      const date = dateInput.value;
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--muted);">Loading bookings...</td></tr>';
       try {
-        const res = await fetch('/api/dev-ping');
-        const data = await res.json();
-        if (initialStart && initialStart !== data.startedAt) location.reload();
-        initialStart = data.startedAt;
-      } catch (e) {}
-    }, 1000);
+        const res = await fetch(`${API_BASE}/api/admin/bookings?date=${date}`);
+        const rows = await res.json();
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--muted);">No bookings scheduled for this date.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(b => `
+          <tr>
+            <td><strong>${b.code}</strong></td>
+            <td>${b.start_time}</td>
+            <td>${b.staff_name}</td>
+            <td>${b.service_name}</td>
+            <td>${b.customer_name} (${b.phone})</td>
+            <td><span class="badge ${b.status}">${b.status}</span></td>
+            <td>
+              ${b.status === 'confirmed' ? `
+                <button class="action-btn" style="background: #2ecc71; color: #121212;" onclick="updateStatus('${b.code}', 'completed')">Complete</button>
+                <button class="action-btn" style="background: #e74c3c; color: #fff;" onclick="updateStatus('${b.code}', 'cancelled')">Cancel</button>
+              ` : '<span style="color: var(--muted); font-size: 0.85rem;">—</span>'}
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #e74c3c;">Failed to load schedule.</td></tr>';
+      }
+    }
+
+    async function updateStatus(code, status) {
+      await fetch(`${API_BASE}/api/bookings/${code}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadBookings();
+    }
+
+    dateInput.addEventListener('change', loadBookings);
   </script>
 </body>
 </html>
